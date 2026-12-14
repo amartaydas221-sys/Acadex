@@ -1,0 +1,43 @@
+@model List<CareerPath>
+@{
+    ViewData["Title"] = "Course-to-Career Map";
+}
+
+<section class="acadex-container subpage-section">
+    <div class="subpage-header">
+        <span class="hero-pill">ALL DEPARTMENTS &middot; COURSE-TO-CAREER MAP</span>
+        <h1>Connect your university courses to career tracks</h1>
+        <p>See which subjects, practical tools, and portfolio evidence prepare you across CSE, EEE, IPE, BBA, MMC, English, Architecture, LLB, and Pharmacy.</p>
+    </div>
+
+    <div class="cards-grid">
+        @foreach (var path in Model)
+        {
+            <div class="subpage-card career-card">
+                <div class="card-top-row">
+                    <span class="category-tag">@path.Category</span>
+                    <span class="floating-percent">@path.MatchBaselinePercent% target readiness</span>
+                </div>
+                <h3>@path.Title</h3>
+                <p>@path.Description</p>
+
+                <div class="career-meta-block">
+                    <strong>Relevant Courses:</strong>
+                    <span>@path.RelevantCourses</span>
+                </div>
+                <div class="career-meta-block">
+                    <strong>Additional Learning:</strong>
+                    <span>@path.AdditionalLearning</span>
+                </div>
+                <div class="career-meta-block">
+                    <strong>Portfolio Target:</strong>
+                    <span class="text-emerald">@path.PortfolioTarget</span>
+                </div>
+
+                <a class="acadex-btn-emerald btn-sm" asp-controller="Roadmap" asp-action="Build" asp-route-careerPathId="@path.Id">
+                    Build this roadmap &rarr;
+                </a>
+            </div>
+        }
+    </div>
+</section>

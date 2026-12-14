@@ -1,0 +1,298 @@
+@model LandingPageViewModel
+@{
+    ViewData["Title"] = "Acadex – Classroom to Career";
+    var student = Model.FeaturedStudent;
+    var weeklyPct = Math.Clamp(student.WeeklyProgressPercent, 0, 100);
+    var ringCircumference = 2 * Math.PI * 24;
+    var ringOffset = ringCircumference * (1 - (weeklyPct / 100.0));
+
+    var skillScore = Math.Clamp(student.SkillScore, 0, 100);
+    var donutCircumference = 2 * Math.PI * 30;
+    var donutOffset = donutCircumference * (1 - (skillScore / 100.0));
+}
+
+<section class="hero-section">
+    <div class="acadex-container hero-grid">
+        <!-- Left Hero Column -->
+        <div class="hero-copy">
+            <div class="hero-pill">
+                <svg class="hero-pill-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+                </svg>
+                <span>YOUR AI CAREER COMPANION</span>
+            </div>
+
+            <h1 class="hero-title">
+                Go from<br />
+                classroom<br />
+                to <span class="text-emerald">career-ready.</span>
+            </h1>
+
+            <p class="hero-subtitle">
+                Acadex turns your academic journey into a personalized career roadmap—so you always know what to learn, build, and do next.
+            </p>
+
+            <div class="hero-ctas">
+                <a class="acadex-btn-emerald" asp-controller="Roadmap" asp-action="Build">
+                    Build my roadmap <span aria-hidden="true">&rarr;</span>
+                </a>
+
+                <button type="button" class="acadex-btn-demo" id="openDemoModalBtn">
+                    <span class="demo-play-circle" aria-hidden="true">
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M8 5v14l11-7z"/>
+                        </svg>
+                    </span>
+                    <span>Watch 60-sec demo</span>
+                </button>
+            </div>
+
+            <div class="hero-social-proof">
+                <div class="avatar-stack" aria-hidden="true">
+                    @foreach (var s in Model.SocialProofStudents.Take(3))
+                    {
+                        <span class="avatar-badge" style="background-color: @s.AvatarBgHex; color: @s.AvatarTextHex;">@s.Initials</span>
+                    }
+                    <span class="avatar-badge avatar-badge-dark">+2k</span>
+                </div>
+                <div class="social-proof-text">
+                    <strong>@Model.TotalStudentsCount.ToString("N0")+ students</strong>
+                    <span>building their future with Acadex</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Hero Column: Dashboard Mockup + Floating Cards -->
+        <div class="hero-visual">
+            <div class="glow-lavender" aria-hidden="true"></div>
+            <div class="glow-mint" aria-hidden="true"></div>
+
+            <!-- Floating Card: Top Right -->
+            <div class="floating-card floating-card-match">
+                <span class="floating-icon-box floating-icon-lavender" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                    </svg>
+                </span>
+                <div class="floating-card-meta">
+                    <span class="floating-label">Career match</span>
+                    <strong class="floating-value">@Model.CareerMatchTitle</strong>
+                </div>
+                <span class="floating-percent">@student.CareerMatchPercent%</span>
+            </div>
+
+            <!-- Main Dashboard Window -->
+            <div class="dashboard-card">
+                <aside class="dash-sidebar" aria-hidden="true">
+                    <div class="dash-sidebar-brand">
+                        <span class="dash-logo-mini">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                                <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                            </svg>
+                        </span>
+                        <span>Acadex</span>
+                    </div>
+
+                    <div class="dash-nav-bars">
+                        <span class="dash-bar dash-bar-active"></span>
+                        <span class="dash-bar"></span>
+                        <span class="dash-bar"></span>
+                        <span class="dash-bar"></span>
+                        <span class="dash-bar"></span>
+                    </div>
+
+                    <div class="dash-sidebar-footer">
+                        <span class="dash-avatar-dot"></span>
+                    </div>
+                </aside>
+
+                <div class="dash-main">
+                    <div class="dash-topbar">
+                        <div>
+                            <div class="dash-greeting-sub">Good morning,</div>
+                            <div class="dash-greeting-name">@student.FirstName</div>
+                        </div>
+                        <span class="dash-user-dot" title="@student.FullName"></span>
+                    </div>
+
+                    <!-- Weekly Progress Banner -->
+                    <div class="weekly-banner">
+                        <div class="weekly-banner-left">
+                            <div class="weekly-label">WEEKLY PROGRESS</div>
+                            <div class="weekly-title">You're @weeklyPct% there!</div>
+                            <div class="weekly-track">
+                                <div class="weekly-fill" style="width: @weeklyPct%;"></div>
+                            </div>
+                        </div>
+                        <div class="weekly-ring">
+                            <svg width="58" height="58" viewBox="0 0 60 60">
+                                <circle cx="30" cy="30" r="24" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="5" />
+                                <circle cx="30" cy="30" r="24" fill="none" stroke="#FFFFFF" stroke-width="5"
+                                        stroke-linecap="round"
+                                        stroke-dasharray="@ringCircumference.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)"
+                                        stroke-dashoffset="@ringOffset.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)"
+                                        transform="rotate(-90 30 30)" />
+                            </svg>
+                            <div class="weekly-ring-text">
+                                <strong>@weeklyPct</strong>
+                                <span>%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Lower 2-Column Dashboard Cards -->
+                    <div class="dash-lower-grid">
+                        <!-- Your roadmap card -->
+                        <div class="dash-panel">
+                            <div class="dash-panel-header">
+                                <span>Your roadmap</span>
+                                <a asp-controller="Roadmap" asp-action="Index" asp-route-studentId="@student.Id">View all</a>
+                            </div>
+
+                            <div class="roadmap-list">
+                                @foreach (var item in Model.Milestones.Take(3))
+                                {
+                                    <div class="roadmap-item">
+                                        @if (item.IsCompleted)
+                                        {
+                                            <span class="step-badge step-badge-done" aria-hidden="true">
+                                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                                    <polyline points="20 6 9 17 4 12"/>
+                                                </svg>
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="step-badge step-badge-num">@item.StepOrder</span>
+                                        }
+
+                                        <div class="roadmap-item-body">
+                                            <div class="roadmap-item-title">@item.Title</div>
+                                            <div class="roadmap-item-track">
+                                                <div class="roadmap-item-fill" style="width: @item.ProgressPercent%;"></div>
+                                            </div>
+                                        </div>
+                                        <span class="roadmap-item-pct">@item.ProgressPercent%</span>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- Skill score card -->
+                        <div class="dash-panel">
+                            <div class="dash-panel-header">
+                                <span>Skill score</span>
+                                <span class="skill-delta">+@student.SkillScoreDeltaPercent%</span>
+                            </div>
+
+                            <div class="skill-donut-wrap">
+                                <svg width="74" height="74" viewBox="0 0 74 74">
+                                    <circle cx="37" cy="37" r="30" fill="none" stroke="#EDE9FE" stroke-width="7" />
+                                    <circle cx="37" cy="37" r="30" fill="none" stroke="#8B5CF6" stroke-width="7"
+                                            stroke-linecap="round"
+                                            stroke-dasharray="@donutCircumference.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)"
+                                            stroke-dashoffset="@donutOffset.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)"
+                                            transform="rotate(-90 37 37)" />
+                                </svg>
+                                <div class="skill-donut-center">
+                                    <strong>@skillScore</strong>
+                                    <span>/ 100</span>
+                                </div>
+                            </div>
+
+                            <div class="skill-mini-bars">
+                                @foreach (var sk in Model.Skills.Take(3))
+                                {
+                                    <div class="skill-mini-track" title="@sk.SkillName: @sk.ProficiencyPercent%">
+                                        <div class="skill-mini-fill" style="width: @sk.ProficiencyPercent%; background-color: @sk.BarColorHex;"></div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Floating Card: Bottom Left -->
+            <div class="floating-card floating-card-streak">
+                <span class="floating-icon-box floating-icon-peach" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
+                    </svg>
+                </span>
+                <div class="floating-card-meta">
+                    <span class="floating-label">Learning streak</span>
+                    <strong class="floating-value">@student.LearningStreakDays days strong</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Feature Strip -->
+    <div class="acadex-container">
+        <div class="feature-strip">
+            <p class="feature-strip-kicker">BUILT FOR STUDENTS WHO WANT MORE</p>
+            <div class="feature-strip-grid">
+                <div class="feature-strip-item">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="11" width="18" height="10" rx="2"/>
+                        <circle cx="12" cy="5" r="2"/>
+                        <path d="M12 7v4"/>
+                        <line x1="8" y1="16" x2="8" y2="16"/>
+                        <line x1="16" y1="16" x2="16" y2="16"/>
+                    </svg>
+                    <span>AI-personalized</span>
+                </div>
+                <div class="feature-strip-item">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"/>
+                        <circle cx="12" cy="12" r="6"/>
+                        <circle cx="12" cy="12" r="2"/>
+                    </svg>
+                    <span>Industry-aligned</span>
+                </div>
+                <div class="feature-strip-item">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="16 18 22 12 16 6"/>
+                        <polyline points="8 6 2 12 8 18"/>
+                    </svg>
+                    <span>Project-first</span>
+                </div>
+                <div class="feature-strip-item">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+                        <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+                        <path d="M4 22h16"/>
+                        <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+                        <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+                        <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+                    </svg>
+                    <span>Career-focused</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 60-sec Demo Preview Modal -->
+<div class="acadex-modal-backdrop" id="demoModal" hidden>
+    <div class="acadex-modal" role="dialog" aria-modal="true" aria-labelledby="demoModalTitle">
+        <div class="acadex-modal-header">
+            <h2 id="demoModalTitle">Acadex 60-Second Walkthrough</h2>
+            <button type="button" class="acadex-modal-close" id="closeDemoModalBtn" aria-label="Close modal">&times;</button>
+        </div>
+        <div class="acadex-modal-body">
+            <p>See how Acadex maps your university courses across CSE, EEE, IPE, BBA, MMC, English, Architecture, LLB, and Pharmacy into practical skills and career evidence.</p>
+            <div class="demo-steps-preview">
+                <div class="demo-step"><strong>1. Pick your department &amp; career track</strong><span>Explore engineering, business, media, humanities, design, law, or pharmacy paths.</span></div>
+                <div class="demo-step"><strong>2. Complete 2–4 week projects</strong><span>Turn classroom theory into documented applications, simulations, case studies, or lab reports.</span></div>
+                <div class="demo-step"><strong>3. Track readiness in SQL Server</strong><span>Monitor your milestones, essential skills, and graduation readiness score.</span></div>
+            </div>
+            <div class="acadex-modal-actions">
+                <a class="acadex-btn-emerald" asp-controller="Roadmap" asp-action="Build">Build my roadmap &rarr;</a>
+            </div>
+        </div>
+    </div>
+</div>

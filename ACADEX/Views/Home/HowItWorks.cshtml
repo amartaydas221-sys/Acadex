@@ -1,0 +1,60 @@
+@model HowItWorksViewModel
+@{
+    ViewData["Title"] = "Roadmap Guide & Semester Plan";
+}
+
+<section class="acadex-container subpage-section">
+    <div class="subpage-header">
+        <span class="hero-pill">ALL DEPARTMENTS &middot; LEARNING FRAMEWORK</span>
+        <h1>Classroom to career-ready across every semester</h1>
+        <p>Follow the Core Learning Formula for any department—never try to learn everything at once. Focus on your current courses and build visible evidence.</p>
+    </div>
+
+    <!-- Core Learning Formula -->
+    <div class="formula-banner subpage-card">
+        <div class="formula-label">CORE LEARNING FORMULA</div>
+        <div class="formula-steps">
+            <span>University Course</span> &rarr;
+            <span>Practical Skills</span> &rarr;
+            <span>Core Tool</span> &rarr;
+            <span>2–4 Week Practice</span> &rarr;
+            <span>Documented Project</span> &rarr;
+            <span>Portfolio Evidence</span> &rarr;
+            <strong class="text-emerald">Career Readiness</strong>
+        </div>
+    </div>
+
+    <!-- 8-Semester Progression (General) -->
+    <h2 class="section-heading">Suggested 8-Semester Extracurricular Progression</h2>
+    <div class="cards-grid">
+        @foreach (var sem in Model.Semesters)
+        {
+            <div class="subpage-card">
+                <div class="card-top-row">
+                    <span class="category-tag">Semester @sem.SemesterNumber</span>
+                </div>
+                <h3>@sem.AcademicFoundation</h3>
+                <ul class="bullet-list">
+                    @foreach (var item in sem.ExtracurricularFocus.Split('|', StringSplitOptions.RemoveEmptyEntries))
+                    {
+                        <li>@item</li>
+                    }
+                </ul>
+            </div>
+        }
+    </div>
+
+    <!-- Final Principle -->
+    <div class="subpage-card highlight-rule-card">
+        <span class="hero-pill">FINAL PRINCIPLE</span>
+        <h3>Build visible evidence—not just certificates</h3>
+        <p>Every time you complete a university course, produce concrete evidence: a working app, circuit simulation, production analysis, business model, media story, writing portfolio, architectural design, legal research memo, or pharmacy quality report.</p>
+        <div class="focus-pills">
+            <span>1. Current Coursework</span>
+            <span>2. Core Tool Mastery</span>
+            <span>3. Documented Projects</span>
+            <span>4. Research &amp; Integrity</span>
+            <span>5. Communication &amp; Portfolio</span>
+        </div>
+    </div>
+</section>

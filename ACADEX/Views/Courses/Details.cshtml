@@ -1,0 +1,66 @@
+@model CseCourse
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<section class="acadex-container subpage-section">
+    <div class="subpage-header">
+        <a asp-action="Index" class="inline-link">&larr; Back to all 19 courses</a>
+        <div style="margin-top: 12px;">
+            <span class="hero-pill">@Model.PartName &middot; Semester @Model.RecommendedSemester</span>
+        </div>
+        <h1>@Model.CourseNumber. @Model.Title</h1>
+        <p>@Model.MainObjective</p>
+    </div>
+
+    <div class="cards-grid">
+        <div class="subpage-card">
+            <h3>Academy Topics</h3>
+            <ul class="bullet-list">
+                @foreach (var item in Model.AcademyTopics.Split('|', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    <li>@item</li>
+                }
+            </ul>
+        </div>
+
+        <div class="subpage-card">
+            <h3>Learn Outside Academy</h3>
+            <ul class="bullet-list">
+                @foreach (var item in Model.OutsideAcademySkills.Split('|', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    <li>@item</li>
+                }
+            </ul>
+        </div>
+
+        <div class="subpage-card">
+            <h3>Tools &amp; Platforms</h3>
+            <ul class="bullet-list">
+                @foreach (var item in Model.ToolsAndPlatforms.Split('|', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    <li>@item</li>
+                }
+            </ul>
+        </div>
+
+        <div class="subpage-card">
+            <h3>Practical Projects &amp; Work</h3>
+            <ul class="bullet-list">
+                @foreach (var item in Model.PracticalProjects.Split('|', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    <li>@item</li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    <div class="subpage-card highlight-rule-card" style="margin-top: 24px;">
+        <span class="hero-pill">EXPECTED OUTCOME</span>
+        <h3>@Model.ExpectedOutcome</h3>
+        @if (Model.CareerPath != null)
+        {
+            <p>Aligned career track: <strong>@Model.CareerPath.Title</strong></p>
+        }
+    </div>
+</section>

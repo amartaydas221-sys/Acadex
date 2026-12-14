@@ -1,0 +1,57 @@
+@model CoursesIndexViewModel
+@{
+    ViewData["Title"] = "19 CSE Courses Roadmap";
+}
+
+<section class="acadex-container subpage-section">
+    <div class="subpage-header">
+        <span class="hero-pill">PARTS 1–4 &middot; COMPLETE COURSE ROADMAP</span>
+        <h1>19 CSE Courses &rarr; Practical Skills &amp; Projects</h1>
+        <p>Filter by track or search any topic, tool, or project to see what to practise outside class.</p>
+    </div>
+
+    <form method="get" asp-action="Index" class="course-filter-bar">
+        <input type="text" name="q" value="@Model.SearchQuery" placeholder="Search courses, tools (e.g. EF Core, YOLO, SQL, LeetCode)..." />
+        <select name="part">
+            <option value="">All 4 Parts (19 Courses)</option>
+            @foreach (var part in Model.Parts)
+            {
+                <option value="@part" selected="@(Model.SelectedPart == part)">@part</option>
+            }
+        </select>
+        <button type="submit" class="acadex-btn-dark btn-sm">Filter</button>
+        @if (!string.IsNullOrWhiteSpace(Model.SelectedPart) || !string.IsNullOrWhiteSpace(Model.SearchQuery))
+        {
+            <a asp-action="Index" class="acadex-signin-link">Reset</a>
+        }
+    </form>
+
+    <div class="cards-grid">
+        @foreach (var course in Model.Courses)
+        {
+            <div class="subpage-card course-card">
+                <div class="card-top-row">
+                    <span class="category-tag">Course #@course.CourseNumber &middot; Sem @course.RecommendedSemester</span>
+                    <span class="step-badge step-badge-done">@course.CourseNumber</span>
+                </div>
+                <h3>@course.Title</h3>
+                <p class="course-part-label">@course.PartName</p>
+                <p>@course.MainObjective</p>
+
+                <div class="course-mini-projects">
+                    <strong>Practical Projects:</strong>
+                    <ul>
+                        @foreach (var proj in course.PracticalProjects.Split('|', StringSplitOptions.RemoveEmptyEntries).Take(3))
+                        {
+                            <li>@proj</li>
+                        }
+                    </ul>
+                </div>
+
+                <a class="acadex-btn-emerald btn-sm" asp-action="Details" asp-route-id="@course.CourseNumber">
+                    View full roadmap &rarr;
+                </a>
+            </div>
+        }
+    </div>
+</section>

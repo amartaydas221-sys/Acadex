@@ -1,0 +1,78 @@
+@model SubscribeViewModel
+@{
+    ViewData["Title"] = "Acadex Graduate Pro – $10 Subscription";
+}
+
+<section class="acadex-container subpage-section">
+    <div class="subpage-card signin-card" style="max-width: 540px;">
+        <span class="hero-pill">ACADEX GRADUATE PRO &middot; $10.00</span>
+        <h1 style="margin: 14px 0 8px;">Unlock Unlimited CV Drops</h1>
+        <p>
+            Every graduate gets <strong>2 free CV drops</strong>. After your 2 free applications, a one-time <strong>$10</strong> subscription unlocks unlimited CV submissions across all companies and departments.
+        </p>
+
+        @if (Model.AlreadySubscribed)
+        {
+            <div class="acadex-alert acadex-alert-success">
+                Your email <strong>@Model.GraduateEmail</strong> already has an active <strong>$10 Unlimited CV Drops</strong> subscription!
+            </div>
+            <a class="acadex-btn-emerald" asp-action="Index" asp-route-email="@Model.GraduateEmail">Browse Internships &rarr;</a>
+        }
+        else
+        {
+            <div class="subscription-summary-box">
+                <div>
+                    <strong>Plan:</strong> Acadex Graduate Pro (Unlimited CV Drops)
+                </div>
+                <div>
+                    <strong>Free Drops Used:</strong> @Model.CvDropsUsed / 2
+                </div>
+                <div class="subscription-price">
+                    <span>Total Due:</span>
+                    <strong>$@Model.SubscriptionPriceUsd.ToString("0.00") USD</strong>
+                </div>
+            </div>
+
+            <form asp-action="Subscribe" method="post" class="acadex-form">
+                <input type="hidden" asp-for="ReturnVacancyId" />
+                <div asp-validation-summary="ModelOnly" class="acadex-validation-summary"></div>
+
+                <div class="form-group">
+                    <label asp-for="GraduateName">Full Name</label>
+                    <input asp-for="GraduateName" placeholder="e.g. Amartay Das" />
+                    <span asp-validation-for="GraduateName" class="field-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="GraduateEmail">Graduate Email</label>
+                    <input asp-for="GraduateEmail" placeholder="e.g. amartay@acadex.edu" />
+                    <span asp-validation-for="GraduateEmail" class="field-error"></span>
+                </div>
+
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label asp-for="PaymentMethod">Payment Method</label>
+                        <select asp-for="PaymentMethod">
+                            <option value="Visa / Mastercard">Visa / Mastercard</option>
+                            <option value="bKash">bKash</option>
+                            <option value="Nagad">Nagad</option>
+                            <option value="Bank Transfer">Bank Transfer</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="CardLast4OrAccount">Card Last 4 / Wallet Number (demo)</label>
+                        <input asp-for="CardLast4OrAccount" placeholder="e.g. 4242" />
+                    </div>
+                </div>
+
+                <p class="muted-note" style="margin: 0;">
+                    Demo checkout: confirming records your $10 subscription in <code>ACADEXDb.dbo.GraduateSubscriptions</code> without charging a live payment gateway.
+                </p>
+
+                <button type="submit" class="acadex-btn-emerald">
+                    Pay $10 &amp; Unlock Unlimited CV Drops &rarr;
+                </button>
+            </form>
+        }
+    </div>
+</section>

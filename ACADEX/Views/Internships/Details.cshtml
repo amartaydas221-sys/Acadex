@@ -1,0 +1,134 @@
+@model VacancyDetailsViewModel
+@{
+    ViewData["Title"] = Model.Vacancy.Title;
+    var v = Model.Vacancy;
+    var remainingFree = Math.Max(0, Model.FreeDropsLimit - Model.CvDropsUsed);
+    var depts = new[] { "CSE", "EEE", "IPE", "BBA", "MMC", "ENG", "ARCH", "LLB", "PHARM" };
+}
+
+<section class="acadex-container subpage-section">
+    <div class="subpage-header">
+        <a asp-action="Index" asp-route-email="@Model.Input.GraduateEmail" class="inline-link">&larr; Back to all internships</a>
+        <div style="margin-top: 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+            <span class="dept-code-badge">@v.DepartmentCode</span>
+            <span class="hero-pill">@v.RoleType &middot; @v.WorkMode</span>
+            <span class="category-tag">@v.Location</span>
+        </div>
+        <h1>@v.Title</h1>
+        <p><strong>@(v.Company?.Name ?? "Industry Partner")</strong> &middot; @v.StipendOrSalary &middot; Apply by <strong>@v.Deadline.ToString("MMM dd, yyyy")</strong></p>
+    </div>
+
+    <div class="build-grid">
+        <!-- Left: Vacancy Details -->
+        <div class="subpage-card">
+            <h3>Role Overview</h3>
+            <p>@v.Description</p>
+
+            <div class="career-meta-block">
+                <strong>Required Skills &amp; Preparation:</strong>
+                <span>@v.RequiredSkills</span>
+            </div>
+
+            @if (v.Company != null)
+            {
+                <div class="career-meta-block" style="margin-top: 16px;">
+                    <strong>Company / Industry Authority:</strong>
+                    <span>@v.Company.Name (@v.Company.IndustrySector) &middot; @v.Company.Location</span>
+                    <span>Contact: @v.Company.ContactEmail</span>
+                </div>
+            }
+
+            <div style="margin-top: 18px;">
+                <a class="inline-link" asp-action="Applicants" asp-route-id="@v.Id">
+                    Industry view: inspect submitted CVs (@v.Applications.Count) &rarr;
+                </a>
+            </div>
+        </div>
+
+        <!-- Right: Drop CV Form (with 2 free + $10 subscription gate) -->
+        <div class="subpage-card">
+            <div class="card-top-row">
+                <span class="hero-pill">DROP YOUR CV</span>
+                @if (Model.HasActiveSubscription)
+                {
+                    <span class="floating-percent">Unlimited Active</span>
+                }
+                else
+                {
+                    <span class="category-tag">@remainingFree / @Model.FreeDropsLimit free left</span>
+                }
+            </div>
+
+            <h3 style="margin-top: 12px;">Apply to @v.Title</h3>
+
+            @if (Model.AlreadyAppliedToThisVacancy)
+            {
+                <div class="acadex-alert acadex-alert-success" style="margin-top: 14px;">
+                    You already dropped your CV for this vacancy using <strong>@Model.Input.GraduateEmail</strong>.
+                </div>
+            }
+            else if (Model.RequiresSubscription)
+            {
+                <div class="acadex-alert acadex-alert-error" style="margin-top: 14px;">
+                    <strong>Free Limit Reached (2 / 2 CVs used):</strong> To drop a 3rd or additional CV, purchase the <strong>$10 Unlimited CV Drops</strong> subscription.
+                </div>
+                <a class="acadex-btn-emerald"
+                   asp-action="Subscribe"
+                   asp-route-email="@Model.Input.GraduateEmail"
+                   asp-route-returnVacancyId="@v.Id"
+                   style="width: 100%; margin-top: 8px;">
+                    Buy $10 Subscription &amp; Continue &rarr;
+                </a>
+            }
+
+            <form asp-action="DropCv" method="post" enctype="multipart/form-data" class="acadex-form">
+                <input type="hidden" asp-for="Input.VacancyId" />
+                <div asp-validation-summary="ModelOnly" class="acadex-validation-summary"></div>
+
+                <div class="form-group">
+                    <label asp-for="Input.GraduateName">Full Name</label>
+                    <input asp-for="Input.GraduateName" placeholder="e.g. Amartay Das" />
+                    <span asp-validation-for="Input.GraduateName" class="field-error"></span>
+                </div>
+
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label asp-for="Input.GraduateEmail">Graduate Email</label>
+                        <input asp-for="Input.GraduateEmail" placeholder="e.g. amartay@acadex.edu" />
+                        <span asp-validation-for="Input.GraduateEmail" class="field-error"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Input.DepartmentCode">Department</label>
+                        <select asp-for="Input.DepartmentCode">
+                            @foreach (var d in depts)
+                            {
+                                <option value="@d">@d</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Input.CvFile">Upload CV (.pdf, .doc, .docx — max 5 MB)</label>
+                    <input asp-for="Input.CvFile" type="file" accept=".pdf,.doc,.docx" />
+                    <span asp-validation-for="Input.CvFile" class="field-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Input.PortfolioUrl">GitHub / Portfolio Link (optional)</label>
+                    <input asp-for="Input.PortfolioUrl" placeholder="https://github.com/..." />
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Input.CoverNote">Short Note to Hiring Team (optional)</label>
+                    <textarea asp-for="Input.CoverNote" rows="2" placeholder="Highlight your relevant projects or coursework"></textarea>
+                </div>
+
+                <button type="submit" class="acadex-btn-emerald">
+                    Drop CV Now &rarr;
+                </button>
+            </form>
+        </div>
+    </div>
+</section>

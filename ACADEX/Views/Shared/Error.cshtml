@@ -1,0 +1,16 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Error";
+}
+
+<section class="acadex-container subpage-section">
+    <div class="subpage-card">
+        <h1>Something went wrong</h1>
+        <p>An unexpected error occurred while processing your request.</p>
+        @if (Model.ShowRequestId)
+        {
+            <p><strong>Request ID:</strong> <code>@Model.RequestId</code></p>
+        }
+        <a class="acadex-btn-dark" asp-controller="Home" asp-action="Index">Back to Home</a>
+    </div>
+</section>

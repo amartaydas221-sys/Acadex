@@ -1,0 +1,86 @@
+@model BuildRoadmapViewModel
+@{
+    ViewData["Title"] = "Build My Roadmap";
+}
+
+<section class="acadex-container subpage-section">
+    <div class="build-grid">
+        <div class="subpage-card">
+            <span class="hero-pill">PERSONALIZED ROADMAP</span>
+            <h1 class="form-title">Build your career roadmap</h1>
+            <p class="form-subtitle">Submit your academic details below. Submissions are stored in <code>ACADEXDb.dbo.RoadmapRequests</code>.</p>
+
+            <form asp-action="Build" method="post" class="acadex-form">
+                <div asp-validation-summary="ModelOnly" class="acadex-validation-summary"></div>
+
+                <div class="form-group">
+                    <label asp-for="Request.StudentName">Full Name</label>
+                    <input asp-for="Request.StudentName" placeholder="e.g. Amartay Das" />
+                    <span asp-validation-for="Request.StudentName" class="field-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Request.Email">Student Email</label>
+                    <input asp-for="Request.Email" placeholder="e.g. amartay@university.edu" />
+                    <span asp-validation-for="Request.Email" class="field-error"></span>
+                </div>
+
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label asp-for="Request.CurrentMajor">Current Major</label>
+                        <input asp-for="Request.CurrentMajor" placeholder="e.g. Computer Science" />
+                        <span asp-validation-for="Request.CurrentMajor" class="field-error"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Request.AcademicYear">Academic Year</label>
+                        <select asp-for="Request.AcademicYear">
+                            <option value="1st Year">1st Year</option>
+                            <option value="2nd Year">2nd Year</option>
+                            <option value="3rd Year">3rd Year</option>
+                            <option value="4th Year">4th Year</option>
+                            <option value="Graduate">Graduate</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Request.TargetCareerPathId">Target Career Path</label>
+                    <select asp-for="Request.TargetCareerPathId" asp-items="Model.CareerPathOptions"></select>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Request.Notes">Current Skills / Goals (optional)</label>
+                    <textarea asp-for="Request.Notes" rows="3" placeholder="e.g. Know HTML/CSS and basic C#, want to prepare for internships"></textarea>
+                </div>
+
+                <button type="submit" class="acadex-btn-emerald">Generate &amp; Save Roadmap &rarr;</button>
+            </form>
+        </div>
+
+        <div class="subpage-card">
+            <h3>Recent Roadmap Requests</h3>
+            @if (!Model.UsingDatabase)
+            {
+                <p class="muted-note">Run <code>Database/ACADEX.sql</code> in SQL Server Management Studio (SSMS) to persist and view saved requests.</p>
+            }
+            else if (Model.RecentRequests.Count == 0)
+            {
+                <p class="muted-note">No requests submitted yet. Fill out the form to save the first entry to SQL Server.</p>
+            }
+            else
+            {
+                <div class="recent-requests-list">
+                    @foreach (var req in Model.RecentRequests)
+                    {
+                        <div class="recent-request-item">
+                            <strong>@req.StudentName</strong>
+                            <span>@req.CurrentMajor &middot; @req.AcademicYear</span>
+                            <span class="category-tag">@(req.TargetCareerPath?.Title ?? "Career Track")</span>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</section>

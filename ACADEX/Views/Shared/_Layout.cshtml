@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Acadex</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="acadex-body">
+    <header class="acadex-header">
+        <div class="acadex-container acadex-nav">
+            <a class="acadex-brand" asp-controller="Home" asp-action="Index">
+                <span class="acadex-brand-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                        <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                    </svg>
+                </span>
+                <span class="acadex-brand-text">Acadex</span>
+            </a>
+
+            <nav id="primaryNav" class="acadex-nav-links" aria-label="Primary navigation">
+                <a asp-controller="Departments" asp-action="Index">Departments</a>
+                <a asp-controller="Internships" asp-action="Index">Internships</a>
+                <a asp-controller="Courses" asp-action="Index">CSE Courses</a>
+                <a asp-controller="Home" asp-action="Features">Essential skills</a>
+                <a asp-controller="Home" asp-action="HowItWorks">8-Semester plan</a>
+                <a asp-controller="Home" asp-action="CareerPaths">Career paths</a>
+                <a asp-controller="Checklist" asp-action="Index">Checklist</a>
+            </nav>
+
+            <div class="acadex-nav-actions">
+                <a class="acadex-signin-link" asp-controller="Account" asp-action="SignIn">Sign in</a>
+                <a class="acadex-btn-dark" asp-controller="Roadmap" asp-action="Build">
+                    Get started <span aria-hidden="true">&rarr;</span>
+                </a>
+                <button type="button"
+                        class="acadex-mobile-menu-btn"
+                        id="mobileMenuBtn"
+                        aria-expanded="false"
+                        aria-controls="primaryNav"
+                        aria-label="Toggle navigation menu">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="3" y1="6" x2="21" y2="6" />
+                        <line x1="3" y1="12" x2="21" y2="12" />
+                        <line x1="3" y1="18" x2="21" y2="18" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        @if (TempData["StatusMessage"] is string statusMessage)
+        {
+            <div class="acadex-container">
+                <div class="acadex-alert acadex-alert-success" role="status">
+                    @statusMessage
+                </div>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] is string errorMessage)
+        {
+            <div class="acadex-container">
+                <div class="acadex-alert acadex-alert-error" role="alert">
+                    @errorMessage
+                </div>
+            </div>
+        }
+
+        @RenderBody()
+    </main>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

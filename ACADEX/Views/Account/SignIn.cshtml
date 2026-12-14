@@ -1,0 +1,22 @@
+@{
+    ViewData["Title"] = "Sign In";
+}
+
+<section class="acadex-container subpage-section">
+    <div class="subpage-card signin-card">
+        <span class="hero-pill">STUDENT SIGN IN</span>
+        <h1>Welcome back to Acadex</h1>
+        <p>Enter a seeded student email from SQL Server (for example <code>amartay@acadex.edu</code>, <code>emon@acadex.edu</code>, or <code>sajid@acadex.edu</code>).</p>
+
+        <form asp-action="SignIn" method="post" class="acadex-form">
+            <div asp-validation-summary="ModelOnly" class="acadex-validation-summary"></div>
+
+            <div class="form-group">
+                <label for="email">Student Email</label>
+                <input id="email" name="email" type="email" value="amartay@acadex.edu" required />
+            </div>
+
+            <button type="submit" class="acadex-btn-dark">Sign in &rarr;</button>
+        </form>
+    </div>
+</section>

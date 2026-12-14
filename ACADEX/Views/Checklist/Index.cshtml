@@ -1,0 +1,64 @@
+@model ChecklistViewModel
+@{
+    ViewData["Title"] = $"{Model.SelectedDepartmentCode} Graduation Readiness Checklist";
+    var groups = Model.Items.GroupBy(i => i.Category);
+}
+
+<section class="acadex-container subpage-section">
+    <div class="subpage-header">
+        <span class="hero-pill">GRADUATION READINESS &middot; @Model.SelectedDepartmentCode</span>
+        <h1>@Model.Student.FirstName's @Model.SelectedDepartmentCode Readiness Checklist</h1>
+        <p>
+            Department: <strong>@Model.SelectedDepartmentName (@Model.SelectedDepartmentCode)</strong> &middot;
+            Completed <strong>@Model.CompletedCount of @Model.TotalCount</strong> milestones (<strong>@Model.CompletionPercent%</strong> ready).
+        </p>
+
+        <div class="checklist-progress-bar">
+            <div class="checklist-progress-fill" style="width: @Model.CompletionPercent%;"></div>
+        </div>
+    </div>
+
+    <!-- Department Switcher with Live Per-Department Percentages -->
+    <div class="dept-checklist-switcher" role="navigation" aria-label="Select department checklist">
+        @foreach (var dept in Model.Departments)
+        {
+            var isActive = dept.Code.Equals(Model.SelectedDepartmentCode, StringComparison.OrdinalIgnoreCase);
+            <a asp-action="Index"
+               asp-route-dept="@dept.Code"
+               asp-route-studentId="@Model.Student.Id"
+               class="dept-switch-pill @(isActive ? "is-active" : "")">
+                <span class="dept-switch-code">@dept.Code</span>
+                <span class="dept-switch-pct">@dept.Percent%</span>
+            </a>
+        }
+    </div>
+
+    <div class="cards-grid">
+        @foreach (var group in groups)
+        {
+            var groupDone = group.Count(i => i.IsCompleted);
+            var groupTotal = group.Count();
+            var groupPct = groupTotal == 0 ? 0 : (int)Math.Round(groupDone * 100.0 / groupTotal);
+
+            <div class="subpage-card">
+                <div class="card-top-row">
+                    <h3>@group.Key</h3>
+                    <span class="floating-percent">@groupPct%</span>
+                </div>
+                <div class="checklist-group">
+                    @foreach (var item in group)
+                    {
+                        <form asp-action="Toggle" method="post" class="checklist-row-form">
+                            <input type="hidden" name="itemId" value="@item.Id" />
+                            <input type="hidden" name="dept" value="@Model.SelectedDepartmentCode" />
+                            <button type="submit" class="checklist-toggle-btn @(item.IsCompleted ? "is-done" : "")">
+                                <span class="checklist-box">@(item.IsCompleted ? "✓" : "")</span>
+                                <span class="checklist-text">@item.Title</span>
+                            </button>
+                        </form>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</section>

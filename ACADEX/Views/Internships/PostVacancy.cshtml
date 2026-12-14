@@ -1,0 +1,151 @@
+@model PostVacancyViewModel
+@{
+    ViewData["Title"] = "Industry Portal – Post Vacancy";
+    var depts = new[] { "CSE", "EEE", "IPE", "BBA", "MMC", "ENG", "ARCH", "LLB", "PHARM" };
+}
+
+<section class="acadex-container subpage-section">
+    <div class="subpage-header">
+        <a asp-action="Index" class="inline-link">&larr; Back to Internship Board</a>
+        <div style="margin-top: 12px;">
+            <span class="hero-pill">INDUSTRY AUTHORITY PORTAL</span>
+        </div>
+        <h1>Post Internship or Graduate Vacancies</h1>
+        <p>Multiple companies can register and post multiple openings across all 9 departments, and review dropped graduate CVs.</p>
+    </div>
+
+    <div class="build-grid">
+        <div class="subpage-card">
+            <h3>Publish a New Vacancy</h3>
+            <form asp-action="PostVacancy" method="post" class="acadex-form">
+                <div asp-validation-summary="ModelOnly" class="acadex-validation-summary"></div>
+
+                <div class="form-group">
+                    <label asp-for="SelectedCompanyId">Select Existing Company (or leave blank to register a new company)</label>
+                    <select asp-for="SelectedCompanyId" asp-items="Model.ExistingCompanies">
+                        <option value="">-- Register a New Company Below --</option>
+                    </select>
+                </div>
+
+                <div class="company-new-box">
+                    <div class="company-new-title">Register New Company (only if not selected above)</div>
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label asp-for="NewCompanyName">Company Name</label>
+                            <input asp-for="NewCompanyName" placeholder="e.g. Vertex Robotics Ltd." />
+                            <span asp-validation-for="NewCompanyName" class="field-error"></span>
+                        </div>
+                        <div class="form-group">
+                            <label asp-for="NewCompanySector">Industry Sector</label>
+                            <input asp-for="NewCompanySector" placeholder="e.g. Embedded & Robotics" />
+                            <span asp-validation-for="NewCompanySector" class="field-error"></span>
+                        </div>
+                    </div>
+                    <div class="form-row-2" style="margin-top: 10px;">
+                        <div class="form-group">
+                            <label asp-for="NewCompanyLocation">HQ / City</label>
+                            <input asp-for="NewCompanyLocation" placeholder="e.g. Dhaka" />
+                            <span asp-validation-for="NewCompanyLocation" class="field-error"></span>
+                        </div>
+                        <div class="form-group">
+                            <label asp-for="NewCompanyEmail">Authority Contact Email</label>
+                            <input asp-for="NewCompanyEmail" placeholder="hr@company.com" />
+                            <span asp-validation-for="NewCompanyEmail" class="field-error"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label asp-for="Vacancy.Title">Vacancy Title</label>
+                        <input asp-for="Vacancy.Title" placeholder="e.g. Junior Backend Developer Intern" />
+                        <span asp-validation-for="Vacancy.Title" class="field-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="Vacancy.DepartmentCode">Target Department</label>
+                        <select asp-for="Vacancy.DepartmentCode">
+                            @foreach (var d in depts)
+                            {
+                                <option value="@d">@d</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label asp-for="Vacancy.RoleType">Role Type</label>
+                        <select asp-for="Vacancy.RoleType">
+                            <option value="Internship">Internship</option>
+                            <option value="Graduate Role">Graduate Role</option>
+                            <option value="Part-Time">Part-Time</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="Vacancy.WorkMode">Work Mode</label>
+                        <select asp-for="Vacancy.WorkMode">
+                            <option value="On-site">On-site</option>
+                            <option value="Hybrid">Hybrid</option>
+                            <option value="Remote">Remote</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label asp-for="Vacancy.Location">Job Location</label>
+                        <input asp-for="Vacancy.Location" placeholder="e.g. Dhaka / Remote" />
+                        <span asp-validation-for="Vacancy.Location" class="field-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="Vacancy.StipendOrSalary">Stipend / Salary</label>
+                        <input asp-for="Vacancy.StipendOrSalary" placeholder="e.g. $250 / month" />
+                    </div>
+                </div>
+
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label asp-for="Vacancy.RequiredSkills">Required Skills</label>
+                        <input asp-for="Vacancy.RequiredSkills" placeholder="e.g. C#, SQL Server, Git" />
+                        <span asp-validation-for="Vacancy.RequiredSkills" class="field-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="Vacancy.Deadline">Application Deadline</label>
+                        <input asp-for="Vacancy.Deadline" type="date" />
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Vacancy.Description">Role Description</label>
+                    <textarea asp-for="Vacancy.Description" rows="3" placeholder="Responsibilities, mentorship, and expected outcomes"></textarea>
+                    <span asp-validation-for="Vacancy.Description" class="field-error"></span>
+                </div>
+
+                <button type="submit" class="acadex-btn-emerald">Publish Vacancy &rarr;</button>
+            </form>
+        </div>
+
+        <div class="subpage-card">
+            <h3>Active Company Vacancies</h3>
+            <p class="muted-note">Click any vacancy to inspect dropped graduate CVs.</p>
+            <div class="recent-requests-list">
+                @foreach (var v in Model.RecentVacancies)
+                {
+                    <div class="recent-request-item">
+                        <div class="card-top-row">
+                            <strong>@v.Title</strong>
+                            <span class="dept-code-badge">@v.DepartmentCode</span>
+                        </div>
+                        <span>@(v.Company?.Name ?? "Company") &middot; @v.RoleType &middot; @v.Location</span>
+                        <div class="card-top-row" style="margin-top: 6px;">
+                            <a class="inline-link" asp-action="Applicants" asp-route-id="@v.Id">
+                                View CVs (@v.Applications.Count) &rarr;
+                            </a>
+                            <a class="inline-link" asp-action="Details" asp-route-id="@v.Id">Open listing</a>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>

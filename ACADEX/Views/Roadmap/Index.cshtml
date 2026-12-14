@@ -1,0 +1,49 @@
+@model Student
+@{
+    ViewData["Title"] = $"{Model.FirstName}'s Roadmap";
+}
+
+<section class="acadex-container subpage-section">
+    <div class="subpage-header">
+        <span class="hero-pill">YOUR ROADMAP</span>
+        <h1>@Model.FirstName's Learning Roadmap</h1>
+        <p>
+            Target role: <strong>@(Model.CareerPath?.Title ?? "Frontend Engineer")</strong> &middot;
+            Weekly progress: <strong>@Model.WeeklyProgressPercent%</strong> &middot;
+            Streak: <strong>@Model.LearningStreakDays days strong</strong>
+        </p>
+    </div>
+
+    <div class="roadmap-manage-list">
+        @foreach (var milestone in Model.RoadmapMilestones.OrderBy(m => m.StepOrder))
+        {
+            <div class="subpage-card roadmap-manage-card">
+                <div class="roadmap-manage-info">
+                    <div class="roadmap-manage-title">
+                        @if (milestone.IsCompleted)
+                        {
+                            <span class="step-badge step-badge-done">&#10003;</span>
+                        }
+                        else
+                        {
+                            <span class="step-badge step-badge-num">@milestone.StepOrder</span>
+                        }
+                        <h3>@milestone.Title</h3>
+                        <span class="category-tag">@milestone.EstimatedHours hrs</span>
+                    </div>
+                    <p>@milestone.Description</p>
+                    <div class="roadmap-item-track">
+                        <div class="roadmap-item-fill" style="width: @milestone.ProgressPercent%;"></div>
+                    </div>
+                </div>
+
+                <form asp-action="UpdateProgress" method="post" class="roadmap-progress-form">
+                    <input type="hidden" name="milestoneId" value="@milestone.Id" />
+                    <label for="pct-@milestone.Id">Progress (%)</label>
+                    <input id="pct-@milestone.Id" type="number" name="progressPercent" min="0" max="100" value="@milestone.ProgressPercent" />
+                    <button type="submit" class="acadex-btn-dark btn-sm">Save</button>
+                </form>
+            </div>
+        }
+    </div>
+</section>

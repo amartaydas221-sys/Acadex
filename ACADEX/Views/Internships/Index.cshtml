@@ -1,0 +1,126 @@
+@model InternshipsIndexViewModel
+@{
+    ViewData["Title"] = "Graduate Internships & Industry Vacancies";
+    var depts = new[] { "CSE", "EEE", "IPE", "BBA", "MMC", "ENG", "ARCH", "LLB", "PHARM" };
+    var remainingFree = Math.Max(0, Model.FreeDropsLimit - Model.CvDropsUsed);
+}
+
+<section class="acadex-container subpage-section">
+    <div class="subpage-header">
+        <div class="resources-header-row" style="margin: 0 0 12px;">
+            <div>
+                <span class="hero-pill">GRADUATE CAREER HUB &middot; ALL 9 DEPARTMENTS</span>
+                <h1>Search Internships &amp; Industry Vacancies</h1>
+                <p>Graduates across every department can search openings and drop up to <strong>2 CVs free</strong> (then <strong>$10</strong> for unlimited CV drops).</p>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                <a class="acadex-btn-dark btn-sm" asp-action="PostVacancy">
+                    Industry: Post Vacancy &rarr;
+                </a>
+                <a class="acadex-btn-emerald btn-sm" asp-action="Subscribe" asp-route-email="@Model.GraduateEmail">
+                    $10 Unlimited Plan
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Graduate CV Quota Bar -->
+    <div class="subpage-card quota-banner">
+        <div class="quota-banner-left">
+            @if (Model.HasActiveSubscription)
+            {
+                <span class="hero-pill">PRO SUBSCRIPTION ACTIVE</span>
+                <strong>Unlimited CV Drops Unlocked</strong>
+                <span>Account: <code>@Model.GraduateEmail</code> &middot; Total CVs dropped: <strong>@Model.CvDropsUsed</strong></span>
+            }
+            else if (!string.IsNullOrWhiteSpace(Model.GraduateEmail))
+            {
+                <span class="category-tag">FREE TIER QUOTA</span>
+                <strong>@remainingFree of @Model.FreeDropsLimit free CV drops remaining</strong>
+                <span>Email: <code>@Model.GraduateEmail</code> &middot; Used: <strong>@Model.CvDropsUsed / @Model.FreeDropsLimit</strong></span>
+            }
+            else
+            {
+                <span class="category-tag">FREE TIER QUOTA</span>
+                <strong>2 Free CV Drops included for every graduate</strong>
+                <span>Enter your email below to check your remaining free drops, or select any vacancy to drop your CV.</span>
+            }
+        </div>
+        <div class="quota-banner-actions">
+            @if (!Model.HasActiveSubscription)
+            {
+                <a class="acadex-btn-emerald btn-sm" asp-action="Subscribe" asp-route-email="@Model.GraduateEmail">
+                    Upgrade ($10) &rarr;
+                </a>
+            }
+        </div>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <form method="get" asp-action="Index" class="course-filter-bar">
+        <input type="text" name="q" value="@Model.SearchQuery" placeholder="Search role, company, skills, or city (e.g. ASP.NET, KiCad, Power BI, NovaTech)..." />
+        <select name="dept">
+            <option value="">All Departments</option>
+            @foreach (var d in depts)
+            {
+                <option value="@d" selected="@(Model.SelectedDepartment == d)">@d</option>
+            }
+        </select>
+        <select name="roleType">
+            <option value="">All Role Types</option>
+            <option value="Internship" selected="@(Model.SelectedRoleType == "Internship")">Internship</option>
+            <option value="Graduate Role" selected="@(Model.SelectedRoleType == "Graduate Role")">Graduate Role</option>
+            <option value="Part-Time" selected="@(Model.SelectedRoleType == "Part-Time")">Part-Time</option>
+        </select>
+        <input type="email" name="email" value="@Model.GraduateEmail" placeholder="Check quota by email..." style="max-width: 220px;" />
+        <button type="submit" class="acadex-btn-dark btn-sm">Search</button>
+        @if (!string.IsNullOrWhiteSpace(Model.SelectedDepartment) || !string.IsNullOrWhiteSpace(Model.SelectedRoleType) || !string.IsNullOrWhiteSpace(Model.SearchQuery))
+        {
+            <a asp-action="Index" class="acadex-signin-link">Reset</a>
+        }
+    </form>
+
+    @if (Model.Vacancies.Count == 0)
+    {
+        <div class="subpage-card">
+            <h3>No vacancies matched your search</h3>
+            <p>Try clearing filters or <a asp-action="PostVacancy" class="inline-link">post a new vacancy</a> as an industry partner.</p>
+        </div>
+    }
+    else
+    {
+        <div class="cards-grid">
+            @foreach (var v in Model.Vacancies)
+            {
+                <div class="subpage-card vacancy-card">
+                    <div class="card-top-row">
+                        <span class="dept-code-badge">@v.DepartmentCode</span>
+                        <span class="category-tag">@v.RoleType &middot; @v.WorkMode</span>
+                    </div>
+                    <h3>@v.Title</h3>
+                    <div class="vacancy-company-row">
+                        <strong>@(v.Company?.Name ?? "Industry Partner")</strong>
+                        <span>&middot; @v.Location</span>
+                    </div>
+                    <p>@v.Description</p>
+                    <div class="career-meta-block">
+                        <strong>Required Skills:</strong>
+                        <span>@v.RequiredSkills</span>
+                    </div>
+                    <div class="vacancy-meta-footer">
+                        <span class="floating-percent">@v.StipendOrSalary</span>
+                        <span class="muted-note">Deadline: @v.Deadline.ToString("MMM dd, yyyy")</span>
+                    </div>
+                    <div class="vacancy-card-actions">
+                        <a class="acadex-btn-emerald btn-sm" asp-action="Details" asp-route-id="@v.Id" asp-route-email="@Model.GraduateEmail">
+                            View &amp; Drop CV &rarr;
+                        </a>
+                        <a class="inline-link" asp-action="Applicants" asp-route-id="@v.Id">
+                            @v.Applications.Count CV(s)
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</section>

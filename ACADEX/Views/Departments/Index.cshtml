@@ -1,0 +1,133 @@
+@model DepartmentsIndexViewModel
+@{
+    ViewData["Title"] = "Multi-Department Roadmap";
+}
+
+<section class="acadex-container subpage-section">
+    <div class="subpage-header">
+        <span class="hero-pill">MULTI-DEPARTMENT ROADMAP &middot; 9 DEPARTMENTS</span>
+        <h1>Practical skills beyond classroom theory</h1>
+        <p>
+            Explore extracurricular roadmaps across <strong>CSE, EEE, IPE, BBA, MMC, English, Architecture, LLB, and Pharmacy</strong>.
+            This is a practical learning guide—always follow your department's official course outline and professional regulations.
+        </p>
+    </div>
+
+    <form method="get" asp-action="Index" class="course-filter-bar">
+        <input type="text" name="q" value="@Model.SearchQuery" placeholder="Search departments, tools, or projects (e.g. LTspice, SolidWorks, Power BI, Revit, Moot Court)..." />
+        <select name="category">
+            <option value="">All Categories (9 Departments)</option>
+            @foreach (var cat in Model.Categories)
+            {
+                <option value="@cat" selected="@(Model.SelectedCategory == cat)">@cat</option>
+            }
+        </select>
+        <button type="submit" class="acadex-btn-dark btn-sm">Filter</button>
+        @if (!string.IsNullOrWhiteSpace(Model.SelectedCategory) || !string.IsNullOrWhiteSpace(Model.SearchQuery))
+        {
+            <a asp-action="Index" class="acadex-signin-link">Reset</a>
+        }
+    </form>
+
+    <div class="cards-grid">
+        @foreach (var dept in Model.Departments)
+        {
+            <div class="subpage-card dept-card">
+                <div class="card-top-row">
+                    <span class="category-tag">@dept.Category</span>
+                    <span class="dept-code-badge">@dept.Code</span>
+                </div>
+                <h3>@dept.Name</h3>
+                <p>@dept.Summary</p>
+                <div class="dept-track-count">
+                    <strong>@dept.Tracks.Count</strong> subject tracks &middot;
+                    <span>@dept.CareerDirections.Split(',').FirstOrDefault()?.Trim()</span>
+                </div>
+                <a class="acadex-btn-emerald btn-sm" asp-action="Details" asp-route-id="@dept.Slug">
+                    Explore @dept.Code roadmap &rarr;
+                </a>
+            </div>
+        }
+    </div>
+
+    <!-- Section 10: Shared Skills for Every Department -->
+    <h2 class="section-heading">Shared Skills for Every Department</h2>
+    <div class="cards-grid">
+        <div class="subpage-card">
+            <span class="category-tag">A. Digital Skills</span>
+            <h3>Productivity &amp; Data Literacy</h3>
+            <ul class="bullet-list">
+                <li>Word/Google Docs for professional documents</li>
+                <li>Excel/Google Sheets for calculations, data cleaning, and charts</li>
+                <li>PowerPoint/Google Slides for clear presentations</li>
+                <li>Tables, charts, percentages, averages, and critical interpretation</li>
+                <li>Use AI tools responsibly: verify facts, protect privacy, never submit generated work as original research</li>
+            </ul>
+        </div>
+
+        <div class="subpage-card">
+            <span class="category-tag">B. Communication</span>
+            <h3>Professional Writing &amp; Speaking</h3>
+            <ul class="bullet-list">
+                <li>Improve professional English and Bangla writing</li>
+                <li>Practice public speaking, presentations, and teamwork</li>
+                <li>Write clear meeting notes and professional email etiquette</li>
+                <li>Explain technical work clearly to non-specialists</li>
+            </ul>
+        </div>
+
+        <div class="subpage-card">
+            <span class="category-tag">C. Project &amp; Career Skills</span>
+            <h3>Portfolio &amp; Experience</h3>
+            <ul class="bullet-list">
+                <li>Build a CV and LinkedIn profile</li>
+                <li>Keep a portfolio of projects, reports, designs, writing, lab work, or case studies</li>
+                <li>Use Git/GitHub for code, or versioned folders with clear file naming</li>
+                <li>Join clubs, competitions, studios, debate, and research groups</li>
+                <li>Seek internships, industrial visits, supervised labs, and faculty research</li>
+            </ul>
+        </div>
+
+        <div class="subpage-card">
+            <span class="category-tag">D. Research &amp; Critical Thinking</span>
+            <h3>Evidence &amp; Integrity</h3>
+            <ul class="bullet-list">
+                <li>Read academic papers and official reports</li>
+                <li>Identify research questions, evaluate evidence, and cite sources</li>
+                <li>Explain limitations and keep records of methods and assumptions</li>
+                <li>Never fabricate data, references, survey responses, or lab results</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Section 11: How to Use This Roadmap & Weekly Routine -->
+    <h2 class="section-heading">How to Use This Roadmap &amp; Weekly Routine</h2>
+    <div class="build-grid">
+        <div class="subpage-card">
+            <h3>7 Practical Rules</h3>
+            <ol class="numbered-list">
+                <li>Start with subjects you are currently studying—pick one practical skill and one small project per subject.</li>
+                <li>Do not learn every tool at once: master one main tool per skill and use it in a project.</li>
+                <li>Keep projects small enough to finish in <strong>2–4 weeks</strong>.</li>
+                <li>Document every project: problem, objective, tools, methodology, results/evidence, limitations, and improvements.</li>
+                <li>Ask instructors or qualified professionals to review safety, legal, healthcare, laboratory, or regulated work.</li>
+                <li>Check official course outlines and professional-body requirements for your department.</li>
+                <li>Revisit and update your roadmap every semester based on your interests and career goals.</li>
+            </ol>
+        </div>
+
+        <div class="subpage-card highlight-rule-card" style="margin-top: 0;">
+            <span class="hero-pill">SUGGESTED WEEKLY ROUTINE</span>
+            <h3>Consistent weekly rhythm</h3>
+            <ul class="bullet-list">
+                <li><strong>3–5 hours:</strong> Practical skills related to current courses</li>
+                <li><strong>2 hours:</strong> One small project or portfolio task</li>
+                <li><strong>1 hour:</strong> Reading, research, or reviewing professional examples</li>
+                <li><strong>1 hour:</strong> Communication, presentation, or career preparation</li>
+            </ul>
+            <p style="margin-top: 16px;">
+                <strong>Final Principle:</strong> Do not collect certificates without applying what you learn. Build visible evidence—a working app, circuit, simulation, production analysis, business model, media story, design, legal memo, or quality report.
+            </p>
+        </div>
+    </div>
+</section>

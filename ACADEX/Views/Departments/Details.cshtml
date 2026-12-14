@@ -1,0 +1,80 @@
+@model Department
+@{
+    ViewData["Title"] = $"{Model.Code} - {Model.Name}";
+}
+
+<section class="acadex-container subpage-section">
+    <div class="subpage-header">
+        <a asp-action="Index" class="inline-link">&larr; Back to all 9 departments</a>
+        <div style="margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
+            <span class="hero-pill">@Model.Code &middot; @Model.Category</span>
+            <a class="acadex-btn-emerald btn-sm" asp-controller="Checklist" asp-action="Index" asp-route-dept="@Model.Code">
+                Open @Model.Code Readiness Checklist &rarr;
+            </a>
+        </div>
+        <h1>@Model.Name (@Model.Code)</h1>
+        <p>@Model.Summary</p>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.SafetyNote))
+    {
+        <div class="acadex-alert acadex-alert-error" role="note" style="margin-bottom: 24px;">
+            <strong>Professional &amp; Safety Note:</strong> @Model.SafetyNote
+        </div>
+    }
+
+    <div class="build-grid" style="margin-bottom: 28px;">
+        <div class="subpage-card">
+            <h3>Career Directions</h3>
+            <p>@Model.CareerDirections</p>
+        </div>
+        <div class="subpage-card">
+            <h3>Portfolio &amp; Career Evidence</h3>
+            <ul class="bullet-list">
+                @foreach (var item in Model.PortfolioEvidence.Split('|', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    <li>@item</li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    <h2 class="section-heading">Subject Tracks (@Model.Tracks.Count)</h2>
+    <div class="cards-grid">
+        @foreach (var track in Model.Tracks.OrderBy(t => t.DisplayOrder))
+        {
+            <div class="subpage-card track-card">
+                <div class="card-top-row">
+                    <span class="step-badge step-badge-done">@track.TrackCode</span>
+                    <span class="category-tag">Track @track.TrackCode</span>
+                </div>
+                <h3>@track.Title</h3>
+
+                <div class="career-meta-block">
+                    <strong>What to Learn:</strong>
+                    <span>@track.LearnTopics</span>
+                </div>
+
+                <div class="career-meta-block">
+                    <strong>Tools &amp; Platforms:</strong>
+                    <span>@string.Join(", ", track.ToolsAndPlatforms.Split('|', StringSplitOptions.RemoveEmptyEntries))</span>
+                </div>
+
+                <div class="course-mini-projects">
+                    <strong>Practical Projects:</strong>
+                    <ul>
+                        @foreach (var proj in track.Projects.Split('|', StringSplitOptions.RemoveEmptyEntries))
+                        {
+                            <li>@proj</li>
+                        }
+                    </ul>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(track.TrackNote))
+                {
+                    <div class="track-safety-note">@track.TrackNote</div>
+                }
+            </div>
+        }
+    </div>
+</section>

@@ -1,0 +1,83 @@
+@model FeaturesViewModel
+@{
+    ViewData["Title"] = "Essential Skills & Resources";
+}
+
+<section class="acadex-container subpage-section">
+    <div class="subpage-header">
+        <span class="hero-pill">SHARED SKILLS &middot; ALL 9 DEPARTMENTS</span>
+        <h1>Essential skills for every department</h1>
+        <p>
+            Universal skills and curated tools for <strong>CSE, EEE, IPE, BBA, MMC, English, Architecture, LLB, and Pharmacy</strong>—paired with the 70-20-10 learning rhythm.
+        </p>
+    </div>
+
+    <!-- 70-20-10 Rule (Cross-Departmental) -->
+    <div class="split-rule-grid">
+        <div class="subpage-card rule-card rule-70">
+            <span class="rule-pct">70%</span>
+            <h3>Current Course Practical Work</h3>
+            <p>Practise SQL or coding in CSE, LTspice in EEE, CAD/Solver in IPE, financial models in BBA, studio in Architecture, or case briefs in LLB.</p>
+        </div>
+        <div class="subpage-card rule-card rule-20">
+            <span class="rule-pct">20%</span>
+            <h3>Portfolio &amp; Career Preparation</h3>
+            <p>Build documented 2–4 week projects, lab reports, showreels, research memos, CV/LinkedIn updates, and interview preparation.</p>
+        </div>
+        <div class="subpage-card rule-card rule-10">
+            <span class="rule-pct">10%</span>
+            <h3>Interdisciplinary Exploration</h3>
+            <p>Explore emerging tools, read research papers, try data literacy or AI tools responsibly, and join clubs or competitions.</p>
+        </div>
+    </div>
+
+    <!-- Shared Essential Skills for All Departments -->
+    <h2 class="section-heading">Essential Skills for Every University Student</h2>
+    <div class="cards-grid">
+        @foreach (var skill in Model.EssentialSkills)
+        {
+            <div class="subpage-card">
+                <div class="card-top-row">
+                    <span class="step-badge step-badge-done">@skill.DisplayOrder</span>
+                    @if (!string.IsNullOrWhiteSpace(skill.ResourceUrl))
+                    {
+                        <a class="inline-link" href="@skill.ResourceUrl" target="_blank" rel="noopener noreferrer">Open guide &rarr;</a>
+                    }
+                </div>
+                <h3>@skill.Title</h3>
+                <ul class="bullet-list">
+                    @foreach (var point in skill.BulletPoints.Split('|', StringSplitOptions.RemoveEmptyEntries))
+                    {
+                        <li>@point</li>
+                    }
+                </ul>
+            </div>
+        }
+    </div>
+
+    <!-- Recommended Resources Across All Departments -->
+    <div id="resources" class="resources-header-row">
+        <div>
+            <h2 class="section-heading">Recommended Learning Resources Across Departments</h2>
+            <p class="muted-note" style="margin: 4px 0 0;">Showing <strong>@Model.Resources.Count</strong> curated platforms@(string.IsNullOrWhiteSpace(Model.SelectedDepartment) ? " across all 9 departments" : $" for {Model.SelectedDepartment}").</p>
+        </div>
+        <div class="resource-filter-pills">
+            <a asp-action="Features" asp-fragment="resources" class="filter-pill @(string.IsNullOrWhiteSpace(Model.SelectedDepartment) ? "is-active" : "")">All</a>
+            @foreach (var d in Model.DepartmentFilters)
+            {
+                <a asp-action="Features" asp-route-dept="@d" asp-fragment="resources" class="filter-pill @(Model.SelectedDepartment == d ? "is-active" : "")">@d</a>
+            }
+        </div>
+    </div>
+
+    <div class="resources-grid">
+        @foreach (var res in Model.Resources)
+        {
+            <a class="subpage-card resource-tile" href="@res.Url" target="_blank" rel="noopener noreferrer">
+                <span class="category-tag">@res.Category</span>
+                <strong>@res.PlatformName</strong>
+                <span class="resource-url">@res.Url</span>
+            </a>
+        }
+    </div>
+</section>

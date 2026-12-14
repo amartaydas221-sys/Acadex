@@ -1,0 +1,55 @@
+@model InternshipVacancy
+@{
+    ViewData["Title"] = $"Applicants – {Model.Title}";
+}
+
+<section class="acadex-container subpage-section">
+    <div class="subpage-header">
+        <a asp-action="PostVacancy" class="inline-link">&larr; Back to Industry Portal</a>
+        <div style="margin-top: 12px; display: flex; gap: 10px; align-items: center;">
+            <span class="dept-code-badge">@Model.DepartmentCode</span>
+            <span class="hero-pill">@(Model.Company?.Name ?? "Industry Partner")</span>
+        </div>
+        <h1>Submitted CVs for @Model.Title</h1>
+        <p>Total graduate CVs received: <strong>@Model.Applications.Count</strong></p>
+    </div>
+
+    @if (Model.Applications.Count == 0)
+    {
+        <div class="subpage-card">
+            <h3>No CVs submitted yet</h3>
+            <p>Graduates can drop their CV from the <a asp-action="Details" asp-route-id="@Model.Id" class="inline-link">vacancy listing</a>.</p>
+        </div>
+    }
+    else
+    {
+        <div class="cards-grid">
+            @foreach (var app in Model.Applications)
+            {
+                <div class="subpage-card">
+                    <div class="card-top-row">
+                        <span class="dept-code-badge">@app.DepartmentCode</span>
+                        <span class="muted-note">@app.SubmittedAt.ToString("MMM dd, yyyy HH:mm")</span>
+                    </div>
+                    <h3>@app.GraduateName</h3>
+                    <p style="margin-bottom: 8px;">@app.GraduateEmail</p>
+
+                    @if (!string.IsNullOrWhiteSpace(app.CoverNote))
+                    {
+                        <p>@app.CoverNote</p>
+                    }
+
+                    <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+                        <a class="acadex-btn-dark btn-sm" href="@app.CvStoredPath" target="_blank" rel="noopener noreferrer">
+                            Download CV (@app.CvFileName)
+                        </a>
+                        @if (!string.IsNullOrWhiteSpace(app.PortfolioUrl))
+                        {
+                            <a class="inline-link" href="@app.PortfolioUrl" target="_blank" rel="noopener noreferrer">Portfolio &rarr;</a>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</section>
